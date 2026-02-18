@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CENEC — Quick Assessment Paardekraal</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Playfair+Display:wght@400;500;600;700&display=swap');
+
+  :root {
+    --bg: rgb(9, 9, 45);
+    --accent: rgb(136, 197, 177);
+    --white: #ffffff;
+    --bg-light: rgba(136, 197, 177, 0.08);
+    --bg-card: rgba(136, 197, 177, 0.06);
+    --border: rgba(136, 197, 177, 0.25);
+    --text-muted: rgba(255, 255, 255, 0.6);
+    --sidebar-width: 260px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  /* SIDEBAR NAVIGATION */
+  .sidebar {
+    position: fixed; left: 0; top: 0; bottom: 0;
+    width: var(--sidebar-width);
+    background: rgba(5, 5, 30, 0.95);
+    border-right: 2px solid var(--border);
+    display: flex; flex-direction: column;
+    z-index: 100;
+    padding: 30px 0;
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .sidebar-logo {
+    padding: 0 24px 28px;
+    border-bottom: 2px solid var(--border);
+    margin-bottom: 20px;
+  }
+
+  .sidebar-logo img {
+    width: 140px; height: auto;
+    filter: brightness(1.1);
+  }
+
+  .sidebar-logo .logo-text {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-top: 6px;
+    font-weight: 500;
+  }
+
+  .nav-chapters {
+    flex: 1; overflow-y: auto;
+    padding: 0 16px;
+  }
+
+  .nav-chapter {
+    padding: 12px 14px;
+    margin-bottom: 4px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    transition: all 0.3s ease;
+    position: relative;
+    border-left: 3px solid transparent;
+  }
+
+  .nav-chapter:hover {
+    color: var(--white);
+    background: var(--bg-light);
+  }
+
+  .nav-chapter.active {
+    color: var(--accent);
+    background: var(--bg-light);
+    border-left-color: var(--accent);
+    font-weight: 600;
+  }
+
+  .nav-chapter .chapter-num {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--accent);
+    opacity: 0.6;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .nav-chapter.active .chapter-num {
+    opacity: 1;
+  }
+
+  /* SLIDE COUNTER */
+  .slide-counter {
+    position: fixed;
+    top: 28px; right: 36px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text-muted);
+    z-index: 100;
+    letter-spacing: 1px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .slide-counter .current {
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 18px;
+  }
+
+  /* MAIN AREA */
+  .main {
+    margin-left: var(--sidebar-width);
+    height: 100vh;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* SLIDES */
+  .slide {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 80px;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    pointer-events: none;
+  }
+
+  .slide.active {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  /* SLIDE TYPES */
+
+  /* Title Slide */
+  .slide-title {
+    flex-direction: column;
+    text-align: center;
+    gap: 20px;
+  }
+
+  .slide-title .title-line1 {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 22px;
+    font-weight: 400;
+    letter-spacing: 8px;
+    text-transform: uppercase;
+    color: var(--white);
+    opacity: 0.85;
+  }
+
+  .slide-title .title-line2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 72px;
+    font-weight: 600;
+    color: var(--accent);
+    line-height: 1.1;
+    letter-spacing: -1px;
+  }
+
+  .slide-title .title-desc {
+    font-size: 18px;
+    color: var(--text-muted);
+    max-width: 620px;
+    line-height: 1.7;
+    margin-top: 10px;
+  }
+
+  .slide-title .accent-line {
+    width: 80px; height: 3px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+
+  .title-logo {
+    width: 200px;
+    margin-bottom: 20px;
+  }
+
+  /* TOC Slide */
+  .slide-toc {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 40px;
+  }
+
+  .toc-heading {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .toc-list {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .toc-item {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .toc-item:hover { transform: translateX(8px); }
+
+  .toc-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 48px;
+    font-weight: 600;
+    color: var(--accent);
+    opacity: 0.4;
+    min-width: 80px;
+    text-align: right;
+    line-height: 1;
+  }
+
+  .toc-divider {
+    width: 40px; height: 2px;
+    background: var(--border);
+  }
+
+  .toc-label {
+    font-size: 24px;
+    font-weight: 500;
+    color: var(--white);
+    letter-spacing: 1px;
+  }
+
+  /* Chapter Slide */
+  .slide-chapter {
+    position: relative;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    padding: 80px;
+  }
+
+  .chapter-bg {
+    position: absolute; inset: 0;
+    background-size: cover;
+    background-position: center;
+    opacity: 0.35;
+  }
+
+  .chapter-bg::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, var(--bg) 10%, transparent 60%);
+  }
+
+  .chapter-content {
+    position: relative; z-index: 2;
+  }
+
+  .chapter-label {
+    font-size: 12px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+    font-weight: 500;
+  }
+
+  .chapter-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 58px;
+    font-weight: 600;
+    color: var(--white);
+    line-height: 1.15;
+    max-width: 700px;
+  }
+
+  .chapter-line {
+    width: 60px; height: 3px;
+    background: var(--accent);
+    margin-top: 24px;
+    border-radius: 2px;
+  }
+
+  /* Content + Graphics Slide (side by side) */
+  .slide-content-graphic {
+    display: flex;
+    align-items: center;
+    gap: 60px;
+    padding: 60px 70px;
+  }
+
+  .content-text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .content-graphic {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .content-graphic img {
+    max-width: 100%;
+    max-height: 70vh;
+    border-radius: 10px;
+    border: 2px solid var(--border);
+  }
+
+  .content-graphic.no-border img {
+    border: none;
+  }
+
+  .content-headline {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    font-weight: 600;
+    color: var(--white);
+    margin-bottom: 24px;
+    line-height: 1.2;
+  }
+
+  .content-body {
+    font-size: 15px;
+    color: var(--text-muted);
+    line-height: 1.8;
+    max-width: 520px;
+  }
+
+  .content-body strong {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .content-list {
+    list-style: none;
+    margin-top: 16px;
+  }
+
+  .content-list li {
+    padding: 5px 0;
+    padding-left: 18px;
+    position: relative;
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  .content-list li::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 13px;
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+
+  .content-list li.sub {
+    padding-left: 36px;
+    font-size: 13px;
+  }
+
+  .content-list li.sub::before {
+    left: 18px;
+    width: 4px; height: 4px;
+    background: transparent;
+    border: 1px solid var(--accent);
+  }
+
+  /* Full Page Image Slide */
+  .slide-fullimg {
+    padding: 30px;
+  }
+
+  .slide-fullimg img {
+    max-width: 100%;
+    max-height: 90vh;
+    object-fit: contain;
+    border-radius: 10px;
+    border: 2px solid var(--border);
+  }
+
+  /* Three Image Slide */
+  .slide-three-images {
+    display: flex;
+    gap: 24px;
+    padding: 80px 60px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .three-img-card {
+    flex: 1;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2px solid var(--border);
+    transition: transform 0.3s ease;
+    max-height: 60vh;
+  }
+
+  .three-img-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* Data Slide (chart + text) */
+  .slide-data {
+    display: flex;
+    align-items: center;
+    gap: 50px;
+    padding: 50px 60px;
+  }
+
+  .data-chart {
+    flex: 1.3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .data-chart img {
+    max-width: 100%;
+    max-height: 70vh;
+    border-radius: 10px;
+    border: 2px solid var(--border);
+    background: #fff;
+    padding: 8px;
+  }
+
+  .data-info {
+    flex: 1;
+  }
+
+  .data-info .slide-label {
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+    font-weight: 500;
+  }
+
+  .data-info .slide-heading {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 600;
+    color: var(--white);
+    margin-bottom: 6px;
+    line-height: 1.2;
+  }
+
+  .data-info .slide-subheading {
+    font-size: 16px;
+    color: var(--accent);
+    margin-bottom: 20px;
+    font-weight: 500;
+  }
+
+  .data-info .slide-body {
+    font-size: 15px;
+    color: var(--text-muted);
+    line-height: 1.8;
+  }
+
+  .data-info .big-stat {
+    font-family: 'Playfair Display', serif;
+    font-size: 56px;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+    margin: 16px 0 8px;
+  }
+
+  .data-info .stat-label {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+
+  /* Map Slide (large map + text on right) */
+  .slide-map {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    padding: 40px 50px;
+  }
+
+  .map-graphic {
+    flex: 1.6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .map-graphic img {
+    max-width: 100%;
+    max-height: 82vh;
+    border-radius: 10px;
+    border: 2px solid var(--border);
+  }
+
+  .map-info {
+    flex: 1;
+    padding-right: 20px;
+  }
+
+  /* Thank You Slide */
+  .slide-thankyou {
+    position: relative;
+    flex-direction: column;
+    text-align: center;
+    gap: 20px;
+  }
+
+  .thankyou-bg {
+    position: absolute; inset: 0;
+    background-size: cover;
+    background-position: center;
+    opacity: 0.25;
+  }
+
+  .thankyou-bg::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center, transparent 30%, var(--bg) 80%);
+  }
+
+  .thankyou-content {
+    position: relative; z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .thankyou-content .ty-line {
+    width: 60px; height: 3px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+
+  .thankyou-content .ty-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 64px;
+    font-weight: 600;
+    color: var(--white);
+  }
+
+  .thankyou-content .ty-subtitle {
+    font-size: 18px;
+    color: var(--accent);
+    letter-spacing: 2px;
+  }
+
+  .thankyou-content .ty-body {
+    font-size: 15px;
+    color: var(--text-muted);
+    max-width: 500px;
+    line-height: 1.7;
+    margin-top: 10px;
+  }
+
+  /* CENEC logo in slides */
+  .cenec-logo-inline {
+    height: 40px;
+    margin-top: 20px;
+    opacity: 0.9;
+  }
+
+  /* Keyboard hint */
+  .key-hint {
+    position: fixed;
+    bottom: 20px; right: 36px;
+    font-size: 11px;
+    color: var(--text-muted);
+    opacity: 0.5;
+    z-index: 100;
+    letter-spacing: 1px;
+  }
+
+  .key-hint kbd {
+    display: inline-block;
+    background: rgba(136,197,177,0.12);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 7px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    color: var(--accent);
+  }
+
+  /* Progress bar */
+  .progress-bar {
+    position: fixed;
+    bottom: 0; left: var(--sidebar-width); right: 0;
+    height: 3px;
+    background: rgba(136, 197, 177, 0.1);
+    z-index: 100;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.4s ease;
+    border-radius: 0 2px 2px 0;
+  }
+
+  /* Responsive tweaks for smaller screens */
+  @media (max-width: 1200px) {
+    .sidebar { width: 220px; }
+    :root { --sidebar-width: 220px; }
+    .slide { padding: 50px 50px; }
+  }
+
+  /* Graphic with text on right layout */
+  .graphic-text-layout {
+    display: flex;
+    gap: 50px;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+  }
+
+  .graphic-text-layout .graphic-side {
+    flex: 1.2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .graphic-text-layout .text-side {
+    flex: 1;
+  }
+
+  .graphic-text-layout .graphic-side img {
+    max-width: 100%;
+    max-height: 75vh;
+    border-radius: 10px;
+    border: 2px solid var(--border);
+  }
+
+  .ip-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 20px;
+    margin-top: 16px;
+  }
+
+  .ip-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-muted);
+    padding: 4px 0;
+  }
+
+  .ip-item::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* Heatmap special - slightly larger chart area */
+  .slide-data.heatmap-slide .data-chart {
+    flex: 1.5;
+  }
+
+  /* Animation classes */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .slide.active .anim-1 { animation: fadeInUp 0.6s 0.1s both; }
+  .slide.active .anim-2 { animation: fadeInUp 0.6s 0.25s both; }
+  .slide.active .anim-3 { animation: fadeInUp 0.6s 0.4s both; }
+  .slide.active .anim-4 { animation: fadeInUp 0.6s 0.55s both; }
+  .slide.active .anim-5 { animation: fadeInUp 0.6s 0.7s both; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <img src="images/CENECLogoDark.png" alt="CENEC" onerror="this.style.display='none'">
+    <div class="logo-text">Zero Emission Energy</div>
+  </div>
+  <div class="nav-chapters">
+    <div class="nav-chapter active" data-chapter="intro" onclick="goToSlide(0)">
+      <span class="chapter-num">01</span>
+      Introduction
+    </div>
+    <div class="nav-chapter" data-chapter="decarb" onclick="goToSlide(2)">
+      <span class="chapter-num">02</span>
+      Industrial Decarbonization
+    </div>
+    <div class="nav-chapter" data-chapter="paardekraal" onclick="goToSlide(8)">
+      <span class="chapter-num">03</span>
+      Paardekraal Assessment
+    </div>
+  </div>
+</nav>
+
+<!-- SLIDE COUNTER -->
+<div class="slide-counter">
+  <span class="current" id="currentSlide">1</span> / <span id="totalSlides">17</span>
+</div>
+
+<!-- PROGRESS BAR -->
+<div class="progress-bar">
+  <div class="progress-fill" id="progressFill"></div>
+</div>
+
+<!-- KEY HINT -->
+<div class="key-hint">
+  <kbd>↑</kbd> <kbd>↓</kbd> Navigate
+</div>
+
+<!-- MAIN SLIDES -->
+<div class="main">
+
+  <!-- SLIDE 1: Welcome -->
+  <div class="slide slide-title active" data-chapter="intro">
+    <img src="images/CENECLogoDark.png" alt="CENEC" class="title-logo anim-1" onerror="this.style.display='none'">
+    <div class="accent-line anim-2"></div>
+    <div class="title-line1 anim-3">QUICK ASSESSMENT</div>
+    <div class="title-line2 anim-4">Paardekraal</div>
+    <div class="title-desc anim-5">Assessment of Paardekraal Farm for renewable energy &amp; green hydrogen production</div>
+  </div>
+
+  <!-- SLIDE 2: Table of Contents -->
+  <div class="slide slide-toc" data-chapter="intro">
+    <div class="toc-heading anim-1">Table of Contents</div>
+    <div class="toc-list">
+      <div class="toc-item anim-2" onclick="goToSlide(2)">
+        <div class="toc-num">01</div>
+        <div class="toc-divider"></div>
+        <div class="toc-label">Industrial Decarbonization</div>
+      </div>
+      <div class="toc-item anim-3" onclick="goToSlide(8)">
+        <div class="toc-num">02</div>
+        <div class="toc-divider"></div>
+        <div class="toc-label">Paardekraal Assessment</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: Chapter — Industrial Decarbonization -->
+  <div class="slide slide-chapter" data-chapter="decarb">
+    <div class="chapter-bg" style="background-image: url('images/ClimateAction.png')"></div>
+    <div class="chapter-content">
+      <div class="chapter-label anim-1">Chapter 01</div>
+      <div class="chapter-title anim-2">Industrial<br>Decarbonization</div>
+      <div class="chapter-line anim-3"></div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4: Three Industrial Images -->
+  <div class="slide slide-three-images" data-chapter="decarb">
+    <div class="three-img-card anim-1">
+      <img src="images/Industrial1.png" alt="Industrial Process">
+    </div>
+    <div class="three-img-card anim-2">
+      <img src="images/Industrial2.png" alt="Industrial Smelting">
+    </div>
+    <div class="three-img-card anim-3">
+      <img src="images/Industrial3.png" alt="Mining Operations">
+    </div>
+  </div>
+
+  <!-- SLIDE 5: Electro State -->
+  <div class="slide slide-content-graphic" data-chapter="decarb">
+    <div class="content-graphic anim-1">
+      <img src="images/GlobalFinalEnergy.png" alt="Global Final Energy Demand">
+    </div>
+    <div class="content-text">
+      <div class="content-headline anim-2">Becoming an<br><span style="color:var(--accent)">"Electro State"</span></div>
+      <div class="content-body anim-3">
+        South Africa is poised to become an electro-state, unlocking massive growth by electrifying transport, industry, and private life through renewables.
+      </div>
+      <div class="content-body anim-4" style="margin-top:16px">
+        <strong>CENEC</strong> drives this transition by decarbonizing industry in parallel with power sector transformation — creating synergies for green hydrogen, advanced manufacturing, and low-carbon exports.
+      </div>
+      <div class="content-body anim-5" style="margin-top:16px; color:var(--accent); font-weight:500; font-size:14px;">
+        The shift is inevitable — early movers will shape the backbone of Southern Africa's future economy.
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6: Industrial Decarbonization — CENEC Network -->
+  <div class="slide slide-content-graphic" data-chapter="decarb">
+    <div class="content-text">
+      <div class="content-headline anim-1">Industrial<br><span style="color:var(--accent)">Decarbonization</span></div>
+      <div class="content-body anim-2" style="margin-bottom:14px">
+        <strong>CENEC</strong> has built an extensive network around the whole development &amp; value chain targeting Industrial Decarbonization:
+      </div>
+      <ul class="content-list anim-3">
+        <li>Innovative Technology Providers</li>
+        <li>Consulting Engineers</li>
+        <li class="sub">Civil / Legal &amp; Spatial</li>
+        <li class="sub">Electrical &amp; Electrical Infrastructure</li>
+        <li class="sub">Chemical &amp; Mechanical Engineering</li>
+        <li>In-house Specialists</li>
+        <li class="sub">Land Assembly / Environmental Screening</li>
+        <li class="sub">Contractual Framework / Project Management</li>
+      </ul>
+      <div class="content-body anim-4" style="margin-top:18px; color:var(--accent); font-weight:500; font-size: 14px;">
+        Strategically positioned to tap into ~30% of global CO₂ emissions from industry.
+      </div>
+      <img src="images/CENECLogoDark.png" alt="CENEC" class="cenec-logo-inline anim-5" onerror="this.style.display='none'">
+    </div>
+    <div class="content-graphic anim-2 no-border">
+      <img src="images/GreenFactory.png" alt="Green Factory" style="border:none; max-height:300px;">
+    </div>
+  </div>
+
+  <!-- SLIDE 7: IP Portfolio -->
+  <div class="slide" data-chapter="decarb" style="padding:50px 60px;">
+    <div class="graphic-text-layout">
+      <div class="graphic-side anim-1">
+        <img src="images/IndustrialDecarbonization1.png" alt="Industrial Decarbonization Process">
+      </div>
+      <div class="text-side">
+        <div class="content-headline anim-2">Industrial<br><span style="color:var(--accent)">Decarbonization</span></div>
+        <div class="content-body anim-3" style="margin-bottom:16px;">
+          CENEC has built a strong portfolio of partners &amp; technologies around renewable energy &amp; industrial processes allowing re-industrialization for Southern Africa in a green way.
+        </div>
+        <div style="font-size:12px; letter-spacing:3px; text-transform:uppercase; color:var(--accent); margin-bottom:12px; font-weight:500;" class="anim-4">IP Portfolio</div>
+        <div class="ip-grid anim-5">
+          <div class="ip-item">Methanol Synthesis</div>
+          <div class="ip-item">Syngas Reformer</div>
+          <div class="ip-item">Pressure Reformer</div>
+          <div class="ip-item">High-Temp Storage</div>
+          <div class="ip-item">Hydrogen Storage</div>
+          <div class="ip-item">Pipeline Technology</div>
+          <div class="ip-item">LDES Storage</div>
+          <div class="ip-item">Heat Pump Technology</div>
+          <div class="ip-item">Cross-Sector Modelling</div>
+          <div class="ip-item">…and more</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 8: SA Power Pool -->
+  <div class="slide slide-map" data-chapter="decarb">
+    <div class="map-graphic anim-1">
+      <img src="images/SAPowerPool.png" alt="Southern African Power Pool">
+    </div>
+    <div class="map-info">
+      <div class="data-info">
+        <div class="slide-label anim-2">Regional Energy</div>
+        <div class="slide-heading anim-3">South African<br>Power Pool</div>
+        <div class="content-body anim-4" style="margin-top:18px;">
+          The SAPP links <strong>12 SADC countries</strong> and faces a <strong>4,200 MW</strong> power deficit but is rapidly evolving.
+        </div>
+        <div class="content-body anim-5" style="margin-top:14px;">
+          Grid expansion plans aim to connect Malawi, Tanzania, and Angola by 2028, integrating more renewable energy and creating a dedicated green power market across Southern Africa.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 9: Chapter — Paardekraal -->
+  <div class="slide slide-chapter" data-chapter="paardekraal">
+    <div class="chapter-bg" style="background-image: url('images/Wind1.png')"></div>
+    <div class="chapter-content">
+      <div class="chapter-label anim-1">Chapter 02</div>
+      <div class="chapter-title anim-2">Paardekraal</div>
+      <div class="chapter-line anim-3"></div>
+    </div>
+  </div>
+
+  <!-- SLIDE 10: Paardekraal Overview (full page) -->
+  <div class="slide slide-fullimg" data-chapter="paardekraal">
+    <img src="images/PaardekraalOverview.png" alt="Paardekraal Overview" class="anim-1">
+  </div>
+
+  <!-- SLIDE 11: Paardekraal Detail (full page) -->
+  <div class="slide slide-fullimg" data-chapter="paardekraal">
+    <img src="images/PaardekraalDetail.png" alt="Paardekraal Detail" class="anim-1">
+  </div>
+
+  <!-- SLIDE 12: Yearly Barchart -->
+  <div class="slide slide-data" data-chapter="paardekraal">
+    <div class="data-chart anim-1">
+      <img src="images/Paardekraal.YearlyBarchart.png" alt="Yearly Wind Speed Index">
+    </div>
+    <div class="data-info">
+      <div class="slide-label anim-2">Wind Assessment</div>
+      <div class="slide-heading anim-3">Paardekraal Farm</div>
+      <div class="slide-subheading anim-4">Annual Variation</div>
+      <div class="slide-body anim-5">Annual deviation higher than in other regions, but acceptable for project planning and bankability.</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 13: Monthly Barchart -->
+  <div class="slide slide-data" data-chapter="paardekraal">
+    <div class="data-chart anim-1">
+      <img src="images/Paardekraal.MonthlyBarchart.png" alt="Monthly Wind Speed Index">
+    </div>
+    <div class="data-info">
+      <div class="slide-label anim-2">Wind Assessment</div>
+      <div class="slide-heading anim-3">Paardekraal Farm</div>
+      <div class="slide-subheading anim-4">Monthly Distribution</div>
+      <div class="slide-body anim-5">Monthly distribution of wind power is highly favorable for combination with solar power generation.</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 14: Hourly Barchart -->
+  <div class="slide slide-data" data-chapter="paardekraal">
+    <div class="data-chart anim-1">
+      <img src="images/Paardekraal.HourlyBarchart.png" alt="Hourly Wind Speed Index">
+    </div>
+    <div class="data-info">
+      <div class="slide-label anim-2">Wind Assessment</div>
+      <div class="slide-heading anim-3">Paardekraal Farm</div>
+      <div class="slide-subheading anim-4">Daily Pattern</div>
+      <div class="slide-body anim-5">Daily average and day/night pattern favors green molecule production in combination with solar energy.</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 15: Heatmap -->
+  <div class="slide slide-data heatmap-slide" data-chapter="paardekraal">
+    <div class="data-chart anim-1">
+      <img src="images/Paardekraal.Heatmap.png" alt="Wind Speed Heatmap">
+    </div>
+    <div class="data-info">
+      <div class="slide-label anim-2">Wind Assessment</div>
+      <div class="slide-heading anim-3">Paardekraal Farm</div>
+      <div class="slide-subheading anim-4">Seasonal Distribution</div>
+      <div class="slide-body anim-5">
+        Summer/winter distribution is quite extreme. Needs significant solar support. Night wind outside winter season is significantly weaker.
+      </div>
+      <div class="big-stat anim-4">>45%</div>
+      <div class="stat-label anim-5">Expected Capacity Factor<br><span style="color:var(--accent)">above 50% possible</span></div>
+    </div>
+  </div>
+
+  <!-- SLIDE 16: Wind Map / Solar Assessment -->
+  <div class="slide slide-data" data-chapter="paardekraal">
+    <div class="data-chart anim-1">
+      <img src="images/Paardekraal.Windmap.png" alt="Paardekraal Wind & Solar Map">
+    </div>
+    <div class="data-info">
+      <div class="slide-label anim-2">Solar Assessment</div>
+      <div class="slide-heading anim-3">Paardekraal Farm</div>
+      <div class="slide-subheading anim-4">Solar Resource</div>
+      <div class="slide-body anim-5">The solar resource at Paardekraal Farm provides a good solar resource which can deliver high yields, complementing the strong wind potential of the site.</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 17: Thank You -->
+  <div class="slide slide-thankyou" data-chapter="paardekraal">
+    <div class="thankyou-bg" style="background-image: url('images/WindFarm.png')"></div>
+    <div class="thankyou-content">
+      <img src="images/CENECLogoDark.png" alt="CENEC" style="width:180px; margin-bottom:10px;" class="anim-1" onerror="this.style.display='none'">
+      <div class="ty-line anim-2"></div>
+      <div class="ty-title anim-3">Thank You</div>
+      <div class="ty-subtitle anim-4">CENEC — Zero Emission Energy</div>
+      <div class="ty-body anim-5">
+        Driving industrial decarbonization and renewable energy development across Southern Africa.
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+(function() {
+  const slides = document.querySelectorAll('.slide');
+  const totalSlides = slides.length;
+  let currentIndex = 0;
+
+  document.getElementById('totalSlides').textContent = totalSlides;
+
+  function updateSlide(index) {
+    if (index < 0 || index >= totalSlides) return;
+    currentIndex = index;
+
+    slides.forEach((s, i) => {
+      s.classList.toggle('active', i === currentIndex);
+    });
+
+    document.getElementById('currentSlide').textContent = currentIndex + 1;
+
+    // Progress bar
+    const pct = ((currentIndex + 1) / totalSlides) * 100;
+    document.getElementById('progressFill').style.width = pct + '%';
+
+    // Update sidebar
+    const chapter = slides[currentIndex].getAttribute('data-chapter');
+    document.querySelectorAll('.nav-chapter').forEach(nc => {
+      nc.classList.toggle('active', nc.getAttribute('data-chapter') === chapter);
+    });
+  }
+
+  // Keyboard navigation
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+      e.preventDefault();
+      updateSlide(currentIndex + 1);
+    } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault();
+      updateSlide(currentIndex - 1);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      updateSlide(0);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      updateSlide(totalSlides - 1);
+    }
+  });
+
+  // Touch/swipe support
+  let touchStartY = 0;
+  document.addEventListener('touchstart', (e) => { touchStartY = e.touches[0].clientY; });
+  document.addEventListener('touchend', (e) => {
+    const diff = touchStartY - e.changedTouches[0].clientY;
+    if (Math.abs(diff) > 50) {
+      diff > 0 ? updateSlide(currentIndex + 1) : updateSlide(currentIndex - 1);
+    }
+  });
+
+  // Mouse wheel
+  let wheelLock = false;
+  document.addEventListener('wheel', (e) => {
+    if (wheelLock) return;
+    wheelLock = true;
+    if (e.deltaY > 0) updateSlide(currentIndex + 1);
+    else if (e.deltaY < 0) updateSlide(currentIndex - 1);
+    setTimeout(() => { wheelLock = false; }, 600);
+  }, { passive: true });
+
+  // Global nav function
+  window.goToSlide = function(idx) {
+    updateSlide(idx);
+  };
+
+  // Init
+  updateSlide(0);
+})();
+</script>
+</body>
+</html>
